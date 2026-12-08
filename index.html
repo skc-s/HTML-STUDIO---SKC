@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050a12">
+<title>HTML STUDIO</title>
+<meta name="theme-color" content="#050a12">
+<meta name="description" content="HTML STUDIO - Personal Development System">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HTML STUDIO">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+
+<style>
+:root {
+  --bg:#050a12;
+  --panel:#0b1726;
+  --panel2:#102238;
+  --cyan:#48e5ff;
+  --text:#e8f7ff;
+  --muted:#7895a9;
+  --line:rgba(72,229,255,.2);
+}
+* {box-sizing:border-box;}
+
+body {
+  margin:0;
+  padding:10px;
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+}
+
+header {
+  padding:7px 5px 10px;
+  border-bottom:1px solid var(--line);
+  margin-bottom:10px;
+}
+
+h1 {
+  margin:0;
+  color:var(--cyan);
+  font-size:18px;
+  letter-spacing:3px;
+}
+
+.sub {
+  color:var(--muted);
+  font-size:9px;
+  letter-spacing:2px;
+  margin-top:3px;
+}
+
+.tabs {
+  display:flex;
+  gap:7px;
+  margin-bottom:12px;
+}
+
+.tab {
+  flex:1;
+  padding:12px 5px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:9px;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.tab.active {
+  color:var(--cyan);
+  background:#073344;
+  border-color:var(--cyan);
+}
+
+.panel {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:12px;
+  margin-bottom:12px;
+}
+
+.heading {
+  color:var(--cyan);
+  font-size:12px;
+  letter-spacing:2px;
+  margin-bottom:11px;
+}
+
+textarea {
+  width:100%;
+  min-height:55vh;
+  resize:vertical;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:#030810;
+  color:#bceeff;
+  padding:12px;
+  font:12px/1.6 monospace;
+  outline:none;
+}
+
+button {
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:var(--panel2);
+  color:var(--text);
+  padding:11px 12px;
+  font-size:12px;
+  cursor:pointer;
+}
+
+button:active {
+  background:#16415a;
+}
+
+.primary {
+  background:#073344;
+  border-color:var(--cyan);
+  color:var(--cyan);
+}
+
+.buttons {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:10px;
+}
+
+input[type="text"], select {
+  width:100%;
+  background:#030810;
+  color:var(--text);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:12px;
+  margin-bottom:9px;
+  font-size:13px;
+}
+
+iframe {
+  width:100%;
+  height:65vh;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:white;
+}
+
+#fullPreview {
+  display:none;
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  border:0;
+  border-radius:0;
+  z-index:1000;
+  background:white;
+}
+
+#exitHint {
+  display:none;
+  position:fixed;
+  z-index:1001;
+  top:12px;
+  right:12px;
+  color:white;
+  background:#102238dd;
+  border:1px solid var(--cyan);
+  border-radius:20px;
+  padding:10px 13px;
+  font-size:11px;
+  touch-action:manipulation;
+}
+
+.page {
+  display:none;
+}
+
+.page.active {
+  display:block;
+}
+
+.note {
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.6;
+  margin-top:8px;
+}
+
+/* PWA / iPhone safe-area support */
+html {
+  min-height: 100%;
+  background: var(--bg);
+}
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: calc(10px + env(safe-area-inset-top));
+  padding-right: calc(10px + env(safe-area-inset-right));
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  padding-left: calc(10px + env(safe-area-inset-left));
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: contain;
+}
+#exitHint {
+  top: calc(12px + env(safe-area-inset-top));
+  right: calc(12px + env(safe-area-inset-right));
+}
+button, input, select, textarea {
+  touch-action: manipulation;
+}
+\n</style>
+</head>
+
+<body>
+
+<header>
+  <h1>HTML STUDIO</h1>
+  <div class="sub">PERSONAL DEVELOPMENT SYSTEM</div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-page="editor">EDITOR</button>
+  <button class="tab" data-page="previewPage">PREVIEW</button>
+  <button class="tab" data-page="database">DATABASE</button>
+</nav>
+
+<!-- EDITOR -->
+
+<section id="editor" class="page active">
+  <div class="panel">
+    <div class="heading">CODE EDITOR</div>
+
+    <textarea id="code" spellcheck="false"><!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My App</title>
+</head>
+<body>
+<h1>Hello World!</h1>
+<p>ここにHTMLを入力できます。</p>
+
+<script>
+/* PWA service worker registration */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch(error => console.error("Service worker registration failed:", error));
+  });
+}
+</script>
+\n</body>
+</html></textarea>
+
+    <div class="buttons">
+      <button onclick="selectCode()">全選択</button>
+      <button onclick="copyCode()">コードコピー</button>
+      <button onclick="openFile()">HTMLファイルを開く</button>
+      <button class="primary" onclick="exportHTML()">HTMLとして保存</button>
+    </div>
+
+    <input id="fileInput" type="file" accept=".html,.htm,text/html" hidden>
+  </div>
+</section>
+
+<!-- PREVIEW -->
+
+<section id="previewPage" class="page">
+  <div class="panel">
+    <div class="heading">LIVE PREVIEW</div>
+
+    <iframe id="preview" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+
+    <div class="buttons">
+      <button class="primary" onclick="updatePreview()">プレビュー更新</button>
+      <button onclick="showFull()">全画面表示</button>
+    </div>
+
+    <div class="note">
+      コードを変更した場合は「プレビュー更新」を押してください。
+    </div>
+  </div>
+</section>
+
+<!-- DATABASE -->
+
+<section id="database" class="page">
+  <div class="panel">
+    <div class="heading">DATABASE / SAVED CODE</div>
+
+    <input id="saveName" type="text" placeholder="新しい保存名を入力">
+
+    <div class="buttons">
+      <button class="primary" onclick="saveNew()">新規保存</button>
+    </div>
+
+    <div class="heading" style="margin-top:22px;">SAVED DATA</div>
+
+    <select id="savedList">
+      <option value="">保存データを選択</option>
+    </select>
+
+    <div class="buttons">
+      <button class="primary" onclick="loadCode()">読み込む</button>
+      <button onclick="overwriteCode()">上書き保存</button>
+      <button onclick="deleteCode()">削除</button>
+    </div>
+
+    <div class="note">
+      保存したデータを選択して「上書き保存」を押すと、
+      現在のコードで内容を更新できます。
+    </div>
+  </div>
+</section>
+
+<iframe id="fullPreview" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+<div id="exitHint">右上を長押し / 上部から下にスワイプで終了</div>
+
+<script>
+const code = document.getElementById("code");
+const preview = document.getElementById("preview");
+const fullPreview = document.getElementById("fullPreview");
+const exitHint = document.getElementById("exitHint");
+const fileInput = document.getElementById("fileInput");
+
+let currentPage = "editor";
+
+/* TAB SWITCH */
+
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    const page = tab.dataset.page;
+
+    document.querySelectorAll(".tab").forEach(t =>
+      t.classList.remove("active")
+    );
+
+    document.querySelectorAll(".page").forEach(p =>
+      p.classList.remove("active")
+    );
+
+    tab.classList.add("active");
+    document.getElementById(page).classList.add("active");
+
+    currentPage = page;
+  });
+});
+
+/* CODE EDITOR */
+
+function selectCode() {
+  code.focus();
+  code.select();
+}
+
+async function copyCode() {
+  try {
+    await navigator.clipboard.writeText(code.value);
+    alert("コードをコピーしました");
+  } catch(e) {
+    selectCode();
+    alert("コードを選択しました。コピーしてください");
+  }
+}
+
+/* OPEN HTML */
+
+function openFile() {
+  fileInput.click();
+}
+
+fileInput.addEventListener("change", async () => {
+  const file = fileInput.files[0];
+  if (!file) return;
+
+  code.value = await file.text();
+  updatePreview();
+  fileInput.value = "";
+});
+
+/* EXPORT HTML */
+
+function exportHTML() {
+  const blob = new Blob(
+    [code.value],
+    {type:"text/html;charset=utf-8"}
+  );
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+
+  a.href = url;
+  a.download = "my-app.html";
+
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* PREVIEW */
+
+function updatePreview() {
+  preview.srcdoc = code.value;
+}
+
+function showFull() {
+  fullPreview.srcdoc = code.value;
+  fullPreview.style.display = "block";
+  exitHint.style.display = "block";
+  document.body.style.overflow = "hidden";
+}
+
+function hideFull() {
+  fullPreview.style.display = "none";
+  exitHint.style.display = "none";
+  document.body.style.overflow = "";
+}
+
+/* FULL SCREEN EXIT */
+
+let touchStart = 0;
+
+fullPreview.addEventListener("touchstart", e => {
+  touchStart = e.touches[0].clientY;
+}, {passive:true});
+
+fullPreview.addEventListener("touchend", e => {
+  const end = e.changedTouches[0].clientY;
+
+  if (touchStart < 45 && end - touchStart > 90) {
+    hideFull();
+  }
+}, {passive:true});
+
+let pressTimer;
+
+exitHint.addEventListener("touchstart", () => {
+  pressTimer = setTimeout(hideFull, 600);
+});
+
+exitHint.addEventListener("touchend", () => {
+  clearTimeout(pressTimer);
+});
+
+exitHint.addEventListener("contextmenu", e => {
+  e.preventDefault();
+  hideFull();
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") hideFull();
+});
+
+/* DATABASE */
+
+function getSaved() {
+  try {
+    return JSON.parse(
+      localStorage.getItem("htmlStudioSaved") || "{}"
+    );
+  } catch(e) {
+    return {};
+  }
+}
+
+function setSaved(data) {
+  localStorage.setItem(
+    "htmlStudioSaved",
+    JSON.stringify(data)
+  );
+}
+
+function refreshList() {
+  const saved = getSaved();
+  const list = document.getElementById("savedList");
+  const selected = list.value;
+
+  list.innerHTML =
+    '<option value="">保存データを選択</option>';
+
+  Object.keys(saved).forEach(name => {
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = name;
+    list.appendChild(option);
+  });
+
+  if (saved[selected]) list.value = selected;
+}
+
+/* NEW SAVE */
+
+function saveNew() {
+  const name = document.getElementById("saveName").value.trim();
+
+  if (!name) {
+    alert("保存名を入力してください");
+    return;
+  }
+
+  const saved = getSaved();
+
+  if (saved[name] !== undefined) {
+    alert("同じ名前のデータがあります。上書き保存を利用してください。");
+    return;
+  }
+
+  saved[name] = code.value;
+  setSaved(saved);
+
+  refreshList();
+  document.getElementById("savedList").value = name;
+  document.getElementById("saveName").value = "";
+
+  alert("新規保存しました");
+}
+
+/* LOAD */
+
+function loadCode() {
+  const name = document.getElementById("savedList").value;
+
+  if (!name) {
+    alert("保存データを選択してください");
+    return;
+  }
+
+  const saved = getSaved();
+  code.value = saved[name];
+
+  updatePreview();
+
+  alert("読み込みました");
+}
+
+/* OVERWRITE */
+
+function overwriteCode() {
+  const name = document.getElementById("savedList").value;
+
+  if (!name) {
+    alert("上書きするデータを選択してください");
+    return;
+  }
+
+  const saved = getSaved();
+  saved[name] = code.value;
+
+  setSaved(saved);
+  refreshList();
+
+  alert("上書き保存しました");
+}
+
+/* DELETE */
+
+function deleteCode() {
+  const name = document.getElementById("savedList").value;
+
+  if (!name) {
+    alert("削除するデータを選択してください");
+    return;
+  }
+
+  if (!confirm("「" + name + "」を削除しますか？")) return;
+
+  const saved = getSaved();
+  delete saved[name];
+
+  setSaved(saved);
+  refreshList();
+
+  alert("削除しました");
+}
+
+updatePreview();
+refreshList();
+</script>
+
+</body>
+</html>
